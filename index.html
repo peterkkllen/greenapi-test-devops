@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>GREEN-API | Тестовое задание DevOps</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            padding: 2rem 1.5rem;
+        }
+
+        .dashboard {
+            max-width: 1480px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            background: #ffffff;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        /* левая панель управления */
+        .control-panel {
+            flex: 1.2;
+            min-width: 320px;
+            background: #ffffff;
+            padding: 2rem 1.8rem;
+            border-right: 1px solid #e4edf5;
+        }
+
+        /* правая панель — ответ */
+        .response-panel {
+            flex: 1;
+            background: #fafcff;
+            padding: 2rem 1.8rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group {
+            margin-bottom: 1.4rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #2c5a7a;
+            margin-bottom: 0.4rem;
+        }
+
+        .input-group input, .input-group textarea {
+            padding: 0.85rem 1rem;
+            border: 1px solid #cfe0ed;
+            border-radius: 1.2rem;
+            font-size: 0.9rem;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            background: white;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #1e6f9f;
+            box-shadow: 0 0 0 3px rgba(30,111,159,0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1.5rem 0 1.8rem 0;
+        }
+
+        .btn {
+            border: none;
+            padding: 0.8rem 1rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            background: #f1f5f9;
+            border: 1px solid #cfdfea;
+            color: #1e3e5c;
+        }
+
+        .btn-primary {
+            background: #0f2c3d;
+            color: white;
+            border: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .btn-primary:hover {
+            background: #1e4d66;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: white;
+            border: 1px solid #2c7da0;
+            color: #2c7da0;
+        }
+
+        .btn-outline:hover {
+            background: #e3f0f7;
+            transform: translateY(-1px);
+        }
+
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 12px -8px rgba(0,0,0,0.15);
+        }
+
+        .response-header {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.3px;
+            color: #0f2c3d;
+            border-bottom: 3px solid #2c7da0;
+            display: inline-block;
+            padding-bottom: 0.3rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .response-box {
+            background: #0f1722;
+            color: #cff3ff;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 0.8rem;
+            padding: 1.2rem;
+            border-radius: 1.2rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overflow-y: auto;
+            max-height: 65vh;
+            min-height: 380px;
+            border: 1px solid #2c4053;
+        }
+
+        .separator {
+            margin: 1rem 0 0.6rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #4b6f8f;
+            border-top: 1px dashed #cbdde9;
+            padding-top: 1rem;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 650;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub {
+            color: #4f6f8f;
+            font-size: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (max-width: 780px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            .control-panel {
+                border-right: none;
+            }
+            body {
+                padding: 1rem;
+            }
+        }
+
+        .badge {
+            background: #eef2f9;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.9rem;
+            display: inline-block;
+            margin-top: 1rem;
+            color: #2c5a7a;
+        }
+        footer {
+            margin-top: 1rem;
+            font-size: 0.7rem;
+            text-align: center;
+            color: #5b7f9e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <!-- Левая панель: поля и кнопки -->
+    <div class="control-panel">
+        <h2>📡 GREEN-API</h2>
+        <div class="sub">Интеграция WhatsApp | Тестовый стенд</div>
+
+        <div class="input-group">
+            <label>🔑 idInstance</label>
+            <input type="text" id="idInstance" placeholder="1101834567" value="">
+        </div>
+        <div class="input-group">
+            <label>🎫 ApiTokenInstance</label>
+            <input type="text" id="apiToken" placeholder="ваш токен из личного кабинета" value="">
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="getSettingsBtn">📋 getSettings</button>
+            <button class="btn btn-outline" id="getStateBtn">🔌 getStateInstance</button>
+        </div>
+
+        <!-- Блок sendMessage -->
+        <div class="separator">✉️ ОТПРАВИТЬ ТЕКСТ (sendMessage)</div>
+        <div class="input-group">
+            <label>📞 Номер телефона (chatId)</label>
+            <input type="text" id="phoneMessage" placeholder="79991234567 или 79123456789">
+        </div>
+        <div class="input-group">
+            <label>💬 Текст сообщения (UTF-8)</label>
+            <textarea id="messageText" rows="2" placeholder="Привет! Это тестовое сообщение через GREEN-API"></textarea>
+        </div>
+        <button class="btn btn-primary" id="sendMessageBtn" style="margin-bottom: 1rem;">➤ sendMessage</button>
+
+        <!-- Блок sendFileByUrl -->
+        <div class="separator">📎 ОТПРАВИТЬ ФАЙЛ (sendFileByUrl)</div>
+        <div class="input-group">
+            <label>📞 Номер телефона (chatId)</label>
+            <input type="text" id="phoneFile" placeholder="79991234567">
+        </div>
+        <div class="input-group">
+            <label>🌐 URL файла (прямая ссылка)</label>
+            <input type="text" id="fileUrl" placeholder="https://example.com/image.jpg">
+        </div>
+        <div class="input-group">
+            <label>📄 Имя файла (с расширением)</label>
+            <input type="text" id="fileName" placeholder="picture.jpg">
+        </div>
+        <div class="input-group">
+            <label>🏷️ Подпись (caption) — опционально</label>
+            <input type="text" id="caption" placeholder="Описание к файлу">
+        </div>
+        <button class="btn btn-primary" id="sendFileBtn">📂 sendFileByUrl</button>
+        <div class="badge">⚡ Полное соответствие документации GREEN-API</div>
+    </div>
+
+    <!-- Правая панель: поле "ОТВЕТ" только для чтения -->
+    <div class="response-panel">
+        <div class="response-header">📬 ОТВЕТ</div>
+        <div class="response-box" id="responseOutput">
+            ⚡ Результаты вызовов методов появятся здесь<br>
+            • getSettings<br>
+            • getStateInstance<br>
+            • sendMessage<br>
+            • sendFileByUrl
+        </div>
+        <footer>Поле только для чтения — ответы сервера GREEN-API</footer>
+    </div>
+</div>
+
+<script>
+    // DOM элементы
+    const idInstanceInput = document.getElementById('idInstance');
+    const apiTokenInput = document.getElementById('apiToken');
+    const responseBox = document.getElementById('responseOutput');
+
+    // sendMessage поля
+    const phoneMessageInput = document.getElementById('phoneMessage');
+    const messageTextInput = document.getElementById('messageText');
+    
+    // sendFileByUrl поля
+    const phoneFileInput = document.getElementById('phoneFile');
+    const fileUrlInput = document.getElementById('fileUrl');
+    const fileNameInput = document.getElementById('fileName');
+    const captionInput = document.getElementById('caption');
+
+    // Кнопки
+    const getSettingsBtn = document.getElementById('getSettingsBtn');
+    const getStateBtn = document.getElementById('getStateBtn');
+    const sendMessageBtn = document.getElementById('sendMessageBtn');
+    const sendFileBtn = document.getElementById('sendFileBtn');
+
+    // ---- вспомогательная функция: отображение ответа в правой панели (только чтение) ----
+    function addResponse(title, payloadOrData, isError = false, rawStatus = null) {
+        const timestamp = new Date().toLocaleTimeString('ru-RU');
+        let outputText = '';
+        if (isError) {
+            outputText = `❌ [${timestamp}] ${title}\nОШИБКА: ${typeof payloadOrData === 'object' ? JSON.stringify(payloadOrData, null, 2) : payloadOrData}`;
+        } else {
+            outputText = `✅ [${timestamp}] ${title}\n${typeof payloadOrData === 'object' ? JSON.stringify(payloadOrData, null, 2) : payloadOrData}`;
+        }
+        if (rawStatus) outputText += `\n[HTTP ${rawStatus}]`;
+        
+        const newEntry = document.createElement('div');
+        newEntry.style.marginBottom = '1.2rem';
+        newEntry.style.paddingBottom = '0.8rem';
+        newEntry.style.borderBottom = '1px solid #2e4a6a';
+        newEntry.style.whiteSpace = 'pre-wrap';
+        newEntry.style.fontFamily = 'monospace';
+        newEntry.style.fontSize = '0.75rem';
+        newEntry.textContent = outputText;
+        
+        responseBox.prepend(newEntry);
+        // Ограничим историю 30 записями, чтобы не переполнять
+        while (responseBox.children.length > 32) {
+            responseBox.removeChild(responseBox.lastChild);
+        }
+    }
+
+    // Очистка / вспомогательная валидация
+    function getValidInstance() {
+        let idInst = idInstanceInput.value.trim();
+        let apiTok = apiTokenInput.value.trim();
+        if (!idInst || !apiTok) {
+            addResponse('getSettings / getStateInstance', 'Не заполнены idInstance или ApiTokenInstance', true);
+            return null;
+        }
+        return { idInstance: idInst, apiToken: apiTok };
+    }
+
+    // Формирование правильного chatId из номера телефона (согласно документации)
+    function buildChatId(phoneRaw) {
+        let cleaned = phoneRaw.replace(/[^0-9]/g, '');
+        if (!cleaned) return null;
+        // Если номер начинается с 8 — заменяем на +7? согласно документации формат: 79876543210@c.us
+        if (cleaned.startsWith('8')) {
+            cleaned = '7' + cleaned.slice(1);
+        }
+        if (!cleaned.startsWith('7') && !cleaned.startsWith('1') && !cleaned.startsWith('9')) {
+            // если введен короткий или непонятный номер — добавим 7 как предположение, но лучше предупредить
+            cleaned = '7' + cleaned;
+        }
+        return `${cleaned}@c.us`;
+    }
+
+    // ---- 1. getSettings (полное соответствие документации) ----
+    async function callGetSettings() {
+        const params = getValidInstance();
+        if (!params) return;
+        const { idInstance, apiToken } = params;
+        const url = `https://api.green-api.com/waInstance${idInstance}/getSettings/${apiToken}`;
+        addResponse('⏳ getSettings', 'Выполняется запрос настроек инстанса...');
+        try {
+            const resp = await fetch(url, { method: 'GET', headers: { 'Content-Type': 'application/json' } });
+            const data = await resp.json();
+            if (!resp.ok) {
+                throw new Error(`HTTP ${resp.status}: ${JSON.stringify(data)}`);
+            }
+            addResponse('getSettings (успешно)', data);
+        } catch (err) {
+            addResponse('getSettings', err.message, true);
+        }
+    }
+
+    // ---- 2. getStateInstance (состояние инстанса) ----
+    async function callGetStateInstance() {
+        const params = getValidInstance();
+        if (!params) return;
+        const { idInstance, apiToken } = params;
+        const url = `https://api.green-api.com/waInstance${idInstance}/getStateInstance/${apiToken}`;
+        addResponse('⏳ getStateInstance', 'Проверка состояния...');
+        try {
+            const resp = await fetch(url, { method: 'GET' });
+            const data = await resp.json();
+            if (!resp.ok) {
+                throw new Error(`Ошибка ${resp.status}: ${JSON.stringify(data)}`);
+            }
+            let stateDesc = '';
+            if (data.stateInstance === 'authorized') stateDesc = '✅ Авторизован (активен)';
+            else if (data.stateInstance === 'notAuthorized') stateDesc = '❌ Не авторизован. Отсканируйте QR-код';
+            else if (data.stateInstance === 'blocked') stateDesc = '⛔ Инстанс заблокирован';
+            else if (data.stateInstance === 'sleepMode') stateDesc = '💤 Спящий режим (телефон выключен)';
+            else if (data.stateInstance === 'starting') stateDesc = '🔄 Запуск, подождите...';
+            else if (data.stateInstance === 'yellowCard') stateDesc = '⚠️ Жёлтая карточка (ограничение отправки)';
+            else stateDesc = `Статус: ${data.stateInstance}`;
+            addResponse('getStateInstance', { ...data, description: stateDesc });
+        } catch (err) {
+            addResponse('getStateInstance', err.message, true);
+        }
+    }
+
+    // ---- 3. sendMessage (строго по документации GREEN-API) ----
+    async function callSendMessage() {
+        const params = getValidInstance();
+        if (!params) return;
+        const { idInstance, apiToken } = params;
+        
+        let phone = phoneMessageInput.value.trim();
+        const message = messageTextInput.value.trim();
+        if (!phone) {
+            addResponse('sendMessage', 'Ошибка: не указан номер телефона (chatId)', true);
+            return;
+        }
+        if (!message) {
+            addResponse('sendMessage', 'Ошибка: текст сообщения пуст', true);
+            return;
+        }
+        if (message.length > 20000) {
+            addResponse('sendMessage', 'Превышена максимальная длина сообщения (20000 символов)', true);
+            return;
+        }
+        
+        const chatId = buildChatId(phone);
+        if (!chatId) {
+            addResponse('sendMessage', 'Некорректный номер телефона', true);
+            return;
+        }
+        
+        const payload = {
+            chatId: chatId,
+            message: message
+            // согласно документации linkPreview по умолчанию true, не обязательно
+        };
+        
+        const url = `https://api.green-api.com/waInstance${idInstance}/sendMessage/${apiToken}`;
+        addResponse('⏳ sendMessage', `Отправка текста в ${chatId} ...`);
+        try {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                let errMsg = data.message || JSON.stringify(data);
+                throw new Error(`HTTP ${resp.status}: ${errMsg}`);
+            }
+            addResponse('sendMessage ✅ успех', { idMessage: data.idMessage, chatId, preview: message.slice(0, 80) });
+        } catch (err) {
+            addResponse('sendMessage', `Ошибка: ${err.message}`, true);
+        }
+    }
+
+    // ---- 4. sendFileByUrl (полное соответствие: обязательные поля urlFile, fileName, chatId) ----
+    async function callSendFileByUrl() {
+        const params = getValidInstance();
+        if (!params) return;
+        const { idInstance, apiToken } = params;
+        
+        let phone = phoneFileInput.value.trim();
+        const fileUrl = fileUrlInput.value.trim();
+        let fileName = fileNameInput.value.trim();
+        const caption = captionInput.value.trim() || "";
+        
+        if (!phone) {
+            addResponse('sendFileByUrl', 'Ошибка: не указан номер получателя (chatId)', true);
+            return;
+        }
+        if (!fileUrl) {
+            addResponse('sendFileByUrl', 'Ошибка: отсутствует urlFile (ссылка на файл)', true);
+            return;
+        }
+        if (!fileName) {
+            addResponse('sendFileByUrl', 'Ошибка: поле fileName обязательно (например image.jpg)', true);
+            return;
+        }
+        
+        // простая проверка формата URL
+        if (!fileUrl.startsWith('http://') && !fileUrl.startsWith('https://')) {
+            addResponse('sendFileByUrl', 'URL должен начинаться с http:// или https://', true);
+            return;
+        }
+        
+        const chatId = buildChatId(phone);
+        if (!chatId) {
+            addResponse('sendFileByUrl', 'Некорректный номер телефона', true);
+            return;
+        }
+        
+        const payload = {
+            chatId: chatId,
+            urlFile: fileUrl,
+            fileName: fileName
+        };
+        if (caption) payload.caption = caption;
+        
+        const url = `https://api.green-api.com/waInstance${idInstance}/sendFileByUrl/${apiToken}`;
+        addResponse('⏳ sendFileByUrl', `Отправка файла ${fileName} -> ${chatId}`);
+        try {
+            const resp = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await resp.json();
+            if (!resp.ok) {
+                let errorDetail = data.message || JSON.stringify(data);
+                throw new Error(`HTTP ${resp.status}: ${errorDetail}`);
+            }
+            addResponse('sendFileByUrl ✅ отправлен', { idMessage: data.idMessage, fileName, chatId });
+        } catch (err) {
+            addResponse('sendFileByUrl', `Ошибка: ${err.message}`, true);
+        }
+    }
+    
+    // привязываем обработчики
+    getSettingsBtn.addEventListener('click', callGetSettings);
+    getStateBtn.addEventListener('click', callGetStateInstance);
+    sendMessageBtn.addEventListener('click', callSendMessage);
+    sendFileBtn.addEventListener('click', callSendFileByUrl);
+    
+    // небольшая подсказка в консоль для удобства
+    console.log('GREEN-API тестовый стенд готов. Соответствует документации: getSettings, getStateInstance, sendMessage, sendFileByUrl');
+</script>
+</body>
+</html>
